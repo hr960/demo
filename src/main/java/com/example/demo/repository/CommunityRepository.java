@@ -9,5 +9,7 @@ public interface CommunityRepository extends JpaRepository<Community, Long> {
 
     List<Community> findByTag(String tag);
 
-    List<Community> findAll();
+    List<Community> findByCity(String city);
+
+    List<Community> findByTagAndCity(String tag, String city);
 }

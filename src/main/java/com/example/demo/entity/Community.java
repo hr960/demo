@@ -27,4 +27,6 @@ public class Community {
     private String gradient;
 
     private String tag;
+
+    private String city;
 }

@@ -26,6 +26,9 @@ public class User {
 
     private Integer preferenceCount;
 
+    @Column(length = 200)
+    private String bio;
+
     private String phone;
 
     private String token;

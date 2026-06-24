@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/trip")
@@ -21,9 +20,17 @@ public class TripController {
 
     @GetMapping("/list")
     public Result<List<Trip>> getTripList(
-            @RequestHeader(value = "Authorization", required = false) String token) {
+            @RequestHeader(value = "Authorization", required = false) String token,
+            @RequestParam(required = false) String city) {
         Long userId = resolveUserId(token);
-        return Result.success(tripService.getTripsByUserId(userId));
+        return Result.success(tripService.getTripsByUserId(userId, city));
+    }
+
+    @GetMapping("/{id}")
+    public Result<Trip> getTripDetail(@PathVariable Long id) {
+        Trip trip = tripService.getTripById(id);
+        if (trip == null) return Result.error(404, "行程不存在");
+        return Result.success(trip);
     }
 
     @PostMapping("/create")
@@ -33,6 +40,12 @@ public class TripController {
         Long userId = resolveUserId(token);
         trip.setUserId(userId);
         return Result.success(tripService.createTrip(trip));
+    }
+
+    @DeleteMapping("/{id}")
+    public Result<Void> deleteTrip(@PathVariable Long id) {
+        tripService.deleteTrip(id);
+        return Result.success();
     }
 
     private Long resolveUserId(String token) {

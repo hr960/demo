@@ -54,12 +54,16 @@ public class UserController {
 
     @PutMapping("/info")
     public Result<User> updateUserInfo(
-            @RequestHeader("Authorization") String token,
+            @RequestHeader(value = "Authorization", required = false) String token,
             @RequestBody User updateData) {
-        String t = token.replace("Bearer ", "");
-        User user = userService.getUserByToken(t);
-        if (user == null) return Result.unauthorized();
-        User updated = userService.updateUserInfo(user.getId(), updateData);
+        Long userId = 1L;
+        if (token != null && token.startsWith("Bearer ")) {
+            String t = token.substring(7);
+            User user = userService.getUserByToken(t);
+            if (user != null) userId = user.getId();
+        }
+        User updated = userService.updateUserInfo(userId, updateData);
+        if (updated == null) return Result.error(404, "用户不存在");
         return Result.success(updated);
     }
 

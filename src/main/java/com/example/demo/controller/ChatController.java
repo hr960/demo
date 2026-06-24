@@ -7,9 +7,7 @@ import com.example.demo.service.TripService;
 import com.example.demo.service.UserService;
 import com.example.demo.service.ZhipuService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -51,6 +49,7 @@ public class ChatController {
         if (messages == null) {
             messages = new ArrayList<>();
         }
+        messages.add(Map.of("role", "user", "content", content));
 
         String reply = zhipuService.chat(messages);
 
@@ -66,30 +65,6 @@ public class ChatController {
                 "userMsg", userMsg,
                 "assistantMsg", assistantMsg
         ));
-    }
-
-    @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public SseEmitter streamChat(
-            @RequestHeader(value = "Authorization", required = false) String token,
-            @RequestBody Map<String, Object> body) {
-        Long userId = resolveUserId(token);
-        String content = (String) body.get("content");
-
-        ChatMessage userMsg = new ChatMessage();
-        userMsg.setUserId(userId);
-        userMsg.setRole("user");
-        userMsg.setContent(content);
-        userMsg.setTimestamp(System.currentTimeMillis());
-        userMsg.setIsStreaming(false);
-        tripService.saveChatMessage(userMsg);
-
-        @SuppressWarnings("unchecked")
-        List<Map<String, String>> messages = (List<Map<String, String>>) body.get("messages");
-        if (messages == null) {
-            messages = new ArrayList<>();
-        }
-
-        return zhipuService.streamChat(messages);
     }
 
     @DeleteMapping("/history")

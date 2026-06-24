@@ -22,6 +22,8 @@ public class Trip {
 
     private Integer poiCount;
 
+    private String city;
+
     private String createTime;
 
     private String status;

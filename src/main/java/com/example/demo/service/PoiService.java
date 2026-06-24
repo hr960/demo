@@ -7,6 +7,7 @@ import com.example.demo.repository.RouteRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,24 +19,48 @@ public class PoiService {
     private final PoiRepository poiRepository;
     private final RouteRepository routeRepository;
 
-    public Page<Poi> getPoiList(int page, int size) {
+    public Page<Poi> getPoiList(int page, int size, String city) {
+        if (city != null && !city.isEmpty()) {
+            return poiRepository.findByCity(city, PageRequest.of(page, size));
+        }
         return poiRepository.findAll(PageRequest.of(page, size));
-    }
-
-    public List<Poi> getAllPoiList() {
-        return poiRepository.findAll();
     }
 
     public Poi getPoiById(Long id) {
         return poiRepository.findById(id).orElse(null);
     }
 
-    public List<Poi> getHotPoiList(int limit) {
-        List<Poi> sorted = poiRepository.findAllByOrderByRatingDesc();
+    public List<Poi> getHotPoiList(int limit, String city) {
+        List<Poi> sorted;
+        if (city != null && !city.isEmpty()) {
+            sorted = poiRepository.findByCityOrderByRatingDesc(city);
+        } else {
+            sorted = poiRepository.findAllByOrderByRatingDesc();
+        }
         if (limit > 0 && limit < sorted.size()) {
             return sorted.subList(0, limit);
         }
         return sorted;
+    }
+
+    public List<Poi> getRatingPoiList(int page, int size, String city) {
+        if (city != null && !city.isEmpty()) {
+            return poiRepository.findByCity(city, PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "rating"))).getContent();
+        }
+        return poiRepository.findAll(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "rating"))).getContent();
+    }
+
+    public List<Poi> searchPoi(String keyword, String city) {
+        if (keyword == null || keyword.isBlank()) {
+            if (city != null && !city.isEmpty()) {
+                return poiRepository.findByCityOrderByRatingDesc(city);
+            }
+            return poiRepository.findAll();
+        }
+        if (city != null && !city.isEmpty()) {
+            return poiRepository.searchByCityAndKeyword(city, keyword);
+        }
+        return poiRepository.searchByKeyword(keyword);
     }
 
     public Poi toggleFavorite(Long id) {
@@ -45,7 +70,14 @@ public class PoiService {
         return poiRepository.save(poi);
     }
 
-    public List<Route> getRouteList() {
+    public List<Poi> getFavoritePois() {
+        return poiRepository.findByIsFavoriteTrue();
+    }
+
+    public List<Route> getRouteList(String city) {
+        if (city != null && !city.isEmpty()) {
+            return routeRepository.findByCity(city);
+        }
         return routeRepository.findAll();
     }
 }

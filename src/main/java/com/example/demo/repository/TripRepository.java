@@ -8,4 +8,6 @@ import java.util.List;
 public interface TripRepository extends JpaRepository<Trip, Long> {
 
     List<Trip> findByUserId(Long userId);
+
+    List<Trip> findByUserIdAndCity(Long userId, String city);
 }

@@ -21,4 +21,6 @@ public class Route {
 
     @Column(columnDefinition = "TEXT")
     private String days;
+
+    private String city;
 }

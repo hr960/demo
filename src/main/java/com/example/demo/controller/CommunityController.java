@@ -18,8 +18,9 @@ public class CommunityController {
 
     @GetMapping("/list")
     public Result<Map<String, Object>> getCommunityList(
-            @RequestParam(defaultValue = "") String tag) {
-        List<Community> list = communityService.getCommunityList(tag);
+            @RequestParam(defaultValue = "") String tag,
+            @RequestParam(required = false) String city) {
+        List<Community> list = communityService.getCommunityList(tag, city);
         List<String> tags = communityService.getTagList();
         return Result.success(Map.of(
                 "list", list,

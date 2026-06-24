@@ -63,6 +63,7 @@ public class UserService {
         if (user == null) return null;
         if (updateData.getNickName() != null) user.setNickName(updateData.getNickName());
         if (updateData.getAvatar() != null) user.setAvatar(updateData.getAvatar());
+        if (updateData.getBio() != null) user.setBio(updateData.getBio());
         return userRepository.save(user);
     }
 }

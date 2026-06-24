@@ -13,7 +13,13 @@ public class CommunityService {
 
     private final CommunityRepository communityRepository;
 
-    public List<Community> getCommunityList(String tag) {
+    public List<Community> getCommunityList(String tag, String city) {
+        if (city != null && !city.isEmpty()) {
+            if (tag != null && !tag.isEmpty() && !"推荐".equals(tag)) {
+                return communityRepository.findByTagAndCity(tag, city);
+            }
+            return communityRepository.findByCity(city);
+        }
         if (tag == null || tag.isEmpty() || "推荐".equals(tag)) {
             return communityRepository.findAll();
         }

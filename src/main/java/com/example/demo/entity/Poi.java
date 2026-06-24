@@ -46,4 +46,6 @@ public class Poi {
     private String markerColor;
 
     private Boolean isFavorite;
+
+    private String city;
 }

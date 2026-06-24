@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -17,12 +18,24 @@ public class TripService {
     private final TripRepository tripRepository;
     private final ChatMessageRepository chatMessageRepository;
 
-    public List<Trip> getTripsByUserId(Long userId) {
+    public List<Trip> getTripsByUserId(Long userId, String city) {
+        if (city != null && !city.isEmpty()) {
+            return tripRepository.findByUserIdAndCity(userId, city);
+        }
         return tripRepository.findByUserId(userId);
+    }
+
+    public Trip getTripById(Long id) {
+        Optional<Trip> opt = tripRepository.findById(id);
+        return opt.orElse(null);
     }
 
     public Trip createTrip(Trip trip) {
         return tripRepository.save(trip);
+    }
+
+    public void deleteTrip(Long id) {
+        tripRepository.deleteById(id);
     }
 
     public List<ChatMessage> getChatHistory(Long userId) {
